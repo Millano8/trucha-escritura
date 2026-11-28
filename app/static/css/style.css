@@ -112,7 +112,8 @@ h1, h2, h3 { margin: 0; }
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px);
     align-items: center; padding: clamp(48px, 6vw, 88px) 0 clamp(48px, 6vw, 88px) var(--gutter);
   }
-  .stack { margin-right: 0; }
+  .stack { margin-right: 0; padding-right: clamp(16px, 2.5vw, 40px); }
+  .stack span { font-size: 16.6cqw; }
 }
 
 /* ---------------------------------------------------------------- marquee */
