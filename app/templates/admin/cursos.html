@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'cursos' %}
+{% block title %}Cursos{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1 class="display">Cursos</h1>
+  <a class="btn lima" href="/admin/cursos/nuevo">+ Nuevo curso</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Curso</th><th>Cuándo</th><th class="num">Precio</th><th class="num">Inscriptos</th><th>PDF</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for c in cursos %}
+      <tr>
+        <td>{{ c.orden }}</td>
+        <td><span class="swatch c-{{ c.color }}"></span><a href="/admin/cursos/{{ c.id }}">{{ c.titulo }}</a><span class="sub">/cursos/{{ c.slug }}</span></td>
+        <td>{{ c.cuando }}</td>
+        <td class="num">{{ c.precio | pesos }}</td>
+        <td class="num">{{ c.inscriptos_activos }}{% if c.cupo %} / {{ c.cupo }}{% endif %}</td>
+        <td>{% if c.pdf %}<a href="{{ url_for('static', path='pdfs/' ~ c.pdf) }}" target="_blank">Ver ↗</a>{% else %}—{% endif %}</td>
+        <td>{% if c.activo %}<span class="pill ok">Publicado</span>{% else %}<span class="pill mute">Oculto</span>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No hay cursos.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

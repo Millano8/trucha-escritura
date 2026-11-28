@@ -1,0 +1,13 @@
+{% macro ojo(fill="#c8ff00", pupil="#0a0a0a", stroke=True) -%}
+<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  {% if stroke %}<path d="M8 64 C 60 4, 160 -4, 214 50 C 170 118, 70 128, 8 64 Z" fill="#0a0a0a" transform="translate(3 4)"/>{% endif %}
+  <path d="M8 64 C 60 4, 160 -4, 214 50 C 170 118, 70 128, 8 64 Z" fill="{{ fill }}" stroke="#0a0a0a" stroke-width="{{ 2 if stroke else 0 }}"/>
+  <circle cx="118" cy="58" r="40" fill="{{ pupil }}"/>
+</svg>
+{%- endmacro %}
+
+{% macro flashes() -%}
+{% for f in pop_flashes(request) %}
+  <div class="alert {{ 'error' if f.kind == 'error' }}" role="status">{{ f.msg }}</div>
+{% endfor %}
+{%- endmacro %}

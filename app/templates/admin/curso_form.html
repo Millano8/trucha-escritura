@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'cursos' %}
+{% block title %}{{ curso.titulo if curso else 'Nuevo curso' }}{% endblock %}
+{% block content %}
+<p><a href="/admin/cursos" style="font-size:14px">← Cursos</a></p>
+<div class="admin-top">
+  <h1 class="display">{{ curso.titulo if curso else 'Nuevo curso' }}</h1>
+  {% if curso %}<a class="btn ghost small" href="/cursos/{{ curso.slug }}" target="_blank">Ver en el sitio ↗</a>{% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="panel" action="{{ '/admin/cursos/' ~ curso.id if curso else '/admin/cursos/nuevo' }}" style="max-width:900px">
+  <div class="form-grid">
+    <div class="field"><label for="titulo">Título</label><input id="titulo" type="text" name="titulo" required value="{{ curso.titulo if curso }}"></div>
+    <div class="field"><label for="codigo">Código (ej: OPERATIVO HUMOR)</label><input id="codigo" type="text" name="codigo" value="{{ curso.codigo if curso }}"></div>
+    <div class="field full"><label for="bajada">Bajada (texto corto de la tarjeta)</label><input id="bajada" type="text" name="bajada" value="{{ curso.bajada if curso }}"></div>
+    <div class="field full"><label for="descripcion">Descripción (separá párrafos con una línea en blanco)</label><textarea id="descripcion" name="descripcion" style="min-height:200px">{{ curso.descripcion if curso }}</textarea></div>
+    <div class="field"><label for="cuando">Cuándo</label><input id="cuando" type="text" name="cuando" placeholder="4 encuentros · agosto" value="{{ curso.cuando if curso }}"></div>
+    <div class="field"><label for="modalidad">Modalidad</label><input id="modalidad" type="text" name="modalidad" value="{{ curso.modalidad if curso else 'Presencial · CABA' }}"></div>
+    <div class="field"><label for="precio">Precio por cuota ($)</label><input id="precio" type="number" min="0" name="precio" value="{{ curso.precio if curso else 0 }}"></div>
+    <div class="field"><label for="cupo">Cupo (0 = sin límite)</label><input id="cupo" type="number" min="0" name="cupo" value="{{ curso.cupo if curso else 0 }}"></div>
+    <div class="field"><label for="color">Color de la tarjeta</label>
+      <select id="color" name="color">
+        {% for v, n in [('lima','Lima'),('negro','Negro'),('beige','Beige'),('crema','Blanco')] %}
+          <option value="{{ v }}" {{ 'selected' if curso and curso.color == v }}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="orden">Orden</label><input id="orden" type="number" name="orden" value="{{ curso.orden if curso else 0 }}"></div>
+    <div class="field"><label for="slug">URL (slug)</label><input id="slug" type="text" name="slug" placeholder="se genera del título" value="{{ curso.slug if curso }}"></div>
+    <div class="field"><label for="pdf">PDF del curso {% if curso and curso.pdf %}(actual: <a href="{{ url_for('static', path='pdfs/' ~ curso.pdf) }}" target="_blank">{{ curso.pdf }}</a>){% endif %}</label><input id="pdf" type="file" name="pdf" accept="application/pdf"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="activo" value="true" {{ 'checked' if not curso or curso.activo }}> Publicado en la landing</label>
+  <div class="form-actions">
+    <button class="btn lima" type="submit">Guardar curso</button>
+  </div>
+</form>
+
+{% if curso %}
+<form method="post" action="/admin/cursos/{{ curso.id }}/eliminar" style="margin-top:20px" onsubmit="return confirm('¿Eliminar el curso? Se borran también sus inscripciones y pagos. Si sólo querés ocultarlo, destildá «Publicado».')">
+  <button class="btn small danger" type="submit">Eliminar curso</button>
+</form>
+{% endif %}
+{% endblock %}

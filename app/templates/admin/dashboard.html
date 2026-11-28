@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'dash' %}
+{% block title %}Resumen{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1 class="display">Resumen</h1>
+  <a class="btn lima" href="/admin/alumnos/nuevo">+ Nuevo alumno</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="k">Alumnos activos</div><div class="v">{{ stats.alumnos }}</div></div>
+  <div class="stat"><div class="k">Inscripciones activas</div><div class="v">{{ stats.inscripciones }}</div></div>
+  <div class="stat"><div class="k">Cursos publicados</div><div class="v">{{ stats.cursos }}</div></div>
+  <div class="stat hl"><div class="k">Cobrado {{ periodo_hoy | periodo }}</div><div class="v">{{ stats.cobrado_mes | pesos }}</div></div>
+  <div class="stat dark"><div class="k">Cuotas pendientes</div><div class="v">{{ stats.pendientes }}</div><div style="font-size:13px;margin-top:4px">{{ stats.deuda | pesos }} adeudado</div></div>
+</div>
+
+<div class="two-col">
+  <div class="block">
+    <h2>Pagos pendientes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Alumno</th><th>Período</th><th class="num">Monto</th><th></th></tr></thead>
+        <tbody>
+        {% for p in pendientes %}
+          <tr>
+            <td><a href="/admin/alumnos/{{ p.inscripcion.user.id }}">{{ p.inscripcion.user.nombre }}</a><span class="sub">{{ p.inscripcion.course.titulo }}</span></td>
+            <td>{{ p.periodo | periodo }}</td>
+            <td class="num">{{ p.monto | pesos }}</td>
+            <td>
+              <form method="post" action="/admin/pagos/{{ p.id }}/toggle" class="row-actions">
+                <input type="hidden" name="next" value="/admin">
+                <button class="btn small lima" type="submit">Marcar pagado</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">No hay pagos pendientes. ✺</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if stats.pendientes > pendientes | length %}<p style="font-size:14px"><a href="/admin/pagos">Ver los {{ stats.pendientes }} pendientes →</a></p>{% endif %}
+  </div>
+
+  <div>
+    <div class="panel block">
+      <h2>Generar cuotas del mes</h2>
+      <p style="font-size:14px;color:var(--gris);margin-top:0">Crea un pago pendiente para cada inscripción activa que todavía no tenga uno en ese período, con el precio del curso.</p>
+      <form method="post" action="/admin/pagos/generar">
+        <div class="field"><label for="g-periodo">Período</label><input id="g-periodo" type="month" name="periodo" value="{{ periodo_hoy }}" required></div>
+        <div class="field">
+          <label for="g-curso">Curso</label>
+          <select id="g-curso" name="course_id">
+            <option value="">Todos los cursos</option>
+            {% for c in cursos %}<option value="{{ c.id }}">{{ c.titulo }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn" type="submit">Generar</button>
+      </form>
+    </div>
+
+    <div class="block">
+      <h2>Cursos</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+          {% for c in cursos %}
+            <tr>
+              <td><span class="swatch c-{{ c.color }}"></span><a href="/admin/cursos/{{ c.id }}">{{ c.titulo }}</a></td>
+              <td class="num">{{ c.inscriptos_activos }}{% if c.cupo %} / {{ c.cupo }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="meta">CENTRO DE CONTRAINTELIGENCIA<br>LITERARIA — CABA</div>
+    <p class="lead">Extraemos personas del algoritmo para que <em>escriban de verdad.</em> Colectivamente.</p>
+    <div class="hero-actions">
+      <a class="btn lima" href="#cursos">Ver cursos</a>
+      <a class="btn ghost" href="#manifiesto">Leer el manifiesto</a>
+    </div>
+    <div class="hero-foot mono">Universo creativo · talleres de escritura</div>
+  </div>
+  <div class="stack display" aria-label="Trucha">
+    <span class="t-lima" aria-hidden="true">Trucha</span>
+    <span class="t-negro">Trucha</span>
+    <span class="t-lima" aria-hidden="true">Trucha</span>
+    <span class="t-blanco" aria-hidden="true">Trucha</span>
+    <span class="t-lima" aria-hidden="true">Trucha</span>
+    <span class="t-negro" aria-hidden="true">Trucha</span>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track display">
+    {% for _ in range(2) %}
+    <span>El entusiasmo no es un proyecto ✺</span>
+    <span>Promptear no es escribir ✺</span>
+    <span>Difúndase ✺</span>
+    <span>Hágase circular ✺</span>
+    <span>Las musas nos desconocen ✺</span>
+    {% endfor %}
+  </div>
+</div>
+
+<section id="cursos">
+  <div class="section-head">
+    <div>
+      <div class="label mono">Los grupos activos</div>
+      <h2 class="display">Operativos</h2>
+    </div>
+    <p>Presenciales en CABA. No hace falta experiencia previa. Puntos de partida múltiples aceptados.</p>
+  </div>
+  <div class="cursos-grid">
+    {% for c in cursos %}
+    <a class="curso-card c-{{ c.color }}" href="/cursos/{{ c.slug }}">
+      <div>
+        <div class="codigo mono">{{ c.codigo or 'Operativo' }}</div>
+        <h3 class="display">{{ c.titulo }}</h3>
+        <p class="bajada">{{ c.bajada }}</p>
+      </div>
+      <div class="pie">
+        <span>{{ c.cuando }}<br>{{ c.modalidad }}</span>
+        <span class="flecha" aria-hidden="true">→</span>
+      </div>
+    </a>
+    {% else %}
+    <p>Pronto anunciamos nuevos operativos.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="manifiesto" class="manifiesto">
+  <div class="grid">
+    <div>
+      <div class="label mono">Manifiesto Trucha</div>
+      <h2 class="display">Lo primero es mentira, lo segundo es ficción.</h2>
+    </div>
+    <div>
+      <p class="quote">Trucha es un taller para separar lo trucho de lo auténtico y engañar al mundo escribiendo.</p>
+      <p>Creemos en una escritura más física que cerebral. Una escritura donde la imaginación y lo que siente el cuerpo se impongan sobre las ideas.</p>
+      <p>Somos un centro de contrainteligencia literaria que hace espionaje en nombre del lenguaje y de la ficción. Creemos fundamentalmente en el trabajo y en el método. En las horas de observación. Las musas nos desconocen.</p>
+      <p>La ficción es un pedazo de nada y el entusiasmo no es un proyecto. Tener una idea para un texto no es tener un texto escrito. Gustar de la idea de escribir no es escribir.</p>
+      <p>La escritura se encuentra del otro lado de la imposibilidad, en la curva del bigote falso que nos ponemos para la foto del mundo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="metodo" class="metodo">
+  <div class="section-head">
+    <div>
+      <div class="label mono" style="color:#9a9993">El método</div>
+      <h2 class="display">Escribir de verdad</h2>
+    </div>
+    <p style="color:#b9b8b2">Scroll infinito. Contenido optimizado. Frases motivacionales. Tutoriales de productividad. Contra todo eso oponemos una sola herramienta, una práctica.</p>
+  </div>
+  <div class="pasos">
+    <div class="paso"><div class="n mono">01</div><h3 class="display">Escriben</h3><p>Nuestros operativos se reúnen una vez por semana.</p></div>
+    <div class="paso"><div class="n mono">02</div><h3 class="display">Leen</h3><p>En voz alta, frente al grupo.</p></div>
+    <div class="paso"><div class="n mono">03</div><h3 class="display">Reciben</h3><p>Opiniones fundadas de sus compañeros.</p></div>
+    <div class="paso"><div class="n mono">04</div><h3 class="display">Vuelven</h3><p>La semana siguiente. El intento es perpetuo.</p></div>
+  </div>
+</section>
+
+{% if materiales %}
+<section id="expedientes">
+  <div class="section-head">
+    <div>
+      <div class="label mono">Material desclasificado</div>
+      <h2 class="display">Expedientes</h2>
+    </div>
+    <p>Las piezas de cada operativo. Abrilas, leelas, difundilas.</p>
+  </div>
+  <div class="expedientes">
+    {% for m in materiales %}
+    <a class="expediente" href="{{ url_for('static', path='pdfs/' ~ m.pdf) }}" target="_blank" rel="noopener">
+      <div class="tapa">
+        {% if m.cover %}<img src="{{ url_for('static', path='covers/' ~ m.cover) }}" alt="" loading="lazy">
+        {% else %}<div class="placeholder display">PDF</div>{% endif %}
+        <span class="sello mono">PDF</span>
+      </div>
+      <h3>{{ m.titulo }}</h3>
+      <p>{{ m.descripcion }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section id="contacto" class="contacto" style="background:var(--lima)">
+  <div class="label mono">Orden de difusión</div>
+  <h2 class="display">Sumate</h2>
+  <p>Info por DM en <strong>@trucha.escritura</strong> o por mail. Quedan lugares para incorporación inmediata.</p>
+  <div class="hero-actions">
+    <a class="btn" href="mailto:sofferbadila@gmail.com">sofferbadila@gmail.com</a>
+    <a class="btn ghost" href="https://instagram.com/trucha.escritura" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</section>
+{% endblock %}

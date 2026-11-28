@@ -1,0 +1,115 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'alumnos' %}
+{% block title %}{{ alumno.nombre if alumno else 'Nuevo alumno' }}{% endblock %}
+{% block content %}
+<p><a href="/admin/alumnos" style="font-size:14px">← Alumnos</a></p>
+<div class="admin-top"><h1 class="display">{{ alumno.nombre if alumno else 'Nuevo alumno' }}</h1></div>
+
+<div class="two-col">
+  {% if alumno %}
+  <div>
+    <div class="block">
+      <h2>Inscripciones y pagos</h2>
+      {% for i in alumno.inscripciones %}
+      <div class="insc">
+        <div class="insc-head">
+          <div>
+            <h3><span class="swatch c-{{ i.course.color }}"></span>{{ i.course.titulo }}</h3>
+            <span style="font-size:13px;color:var(--gris)">Desde {{ i.created_at.strftime('%d/%m/%Y') }} · {{ i.course.precio | pesos }} / cuota</span>
+          </div>
+          <div class="row-actions">
+            <form method="post" action="/admin/inscripciones/{{ i.id }}/estado" class="inline-form">
+              <select name="estado" onchange="this.form.submit()" aria-label="Estado de la inscripción" style="padding:6px 10px;border-radius:999px;font-size:14px">
+                {% for e in estados %}<option value="{{ e }}" {{ 'selected' if e == i.estado }}>{{ e | capitalize }}</option>{% endfor %}
+              </select>
+            </form>
+            <form method="post" action="/admin/inscripciones/{{ i.id }}/eliminar" onsubmit="return confirm('¿Eliminar la inscripción y sus pagos?')">
+              <button class="btn small danger" type="submit">Quitar</button>
+            </form>
+          </div>
+        </div>
+
+        {% if i.pagos %}
+        <div class="table-wrap" style="border-width:1.5px;border-radius:12px">
+          <table>
+            <thead><tr><th>Período</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            {% for p in i.pagos %}
+              <tr>
+                <td>{{ p.periodo | periodo }}{% if p.nota %}<span class="sub">{{ p.nota }}</span>{% endif %}</td>
+                <td class="num">{{ p.monto | pesos }}</td>
+                <td>
+                  {% if p.pagado %}<span class="pill ok">✓ Pagado</span><span class="sub">{{ p.fecha_pago.strftime('%d/%m') if p.fecha_pago }} {{ p.metodo }}</span>
+                  {% else %}<span class="pill pend">Pendiente</span>{% endif %}
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <form method="post" action="/admin/pagos/{{ p.id }}/toggle">
+                      <input type="hidden" name="next" value="/admin/alumnos/{{ alumno.id }}">
+                      <button class="btn small {{ 'ghost' if p.pagado else 'lima' }}" type="submit">{{ 'Desmarcar' if p.pagado else 'Marcar pagado' }}</button>
+                    </form>
+                    <form method="post" action="/admin/pagos/{{ p.id }}/eliminar" onsubmit="return confirm('¿Eliminar este pago?')">
+                      <input type="hidden" name="next" value="/admin/alumnos/{{ alumno.id }}">
+                      <button class="btn small danger" type="submit" aria-label="Eliminar pago">✕</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        <details>
+          <summary>+ Registrar pago</summary>
+          <form method="post" action="/admin/inscripciones/{{ i.id }}/pagos" class="inline-form">
+            <div class="field"><label>Período</label><input type="month" name="periodo" value="{{ periodo_hoy }}" required></div>
+            <div class="field"><label>Monto</label><input type="number" name="monto" value="{{ i.course.precio }}" min="0"></div>
+            <div class="field"><label>Método</label>
+              <select name="metodo"><option value="">—</option>{% for m in metodos %}<option>{{ m }}</option>{% endfor %}</select>
+            </div>
+            <div class="field"><label>Nota</label><input type="text" name="nota"></div>
+            <label class="check" style="margin:0 0 12px"><input type="checkbox" name="pagado" value="true" checked> Pagado</label>
+            <button class="btn small" type="submit" style="margin-bottom:6px">Guardar</button>
+          </form>
+        </details>
+      </div>
+      {% else %}
+      <div class="panel" style="margin-bottom:14px">Sin inscripciones todavía.</div>
+      {% endfor %}
+
+      {% if cursos_disponibles %}
+      <form method="post" action="/admin/alumnos/{{ alumno.id }}/inscribir" class="inline-form panel">
+        <div class="field"><label for="course_id">Inscribir en</label>
+          <select id="course_id" name="course_id">{% for c in cursos_disponibles %}<option value="{{ c.id }}">{{ c.titulo }}</option>{% endfor %}</select>
+        </div>
+        <button class="btn" type="submit">Inscribir</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div>
+    <form method="post" class="panel block" action="{{ '/admin/alumnos/' ~ alumno.id if alumno else '/admin/alumnos/nuevo' }}">
+      <h2>Datos</h2>
+      <div class="field"><label for="nombre">Nombre y apellido</label><input id="nombre" type="text" name="nombre" required value="{{ alumno.nombre if alumno }}"></div>
+      <div class="field"><label for="email">Email (usuario)</label><input id="email" type="email" name="email" required value="{{ alumno.email if alumno }}"></div>
+      <div class="field"><label for="telefono">Teléfono</label><input id="telefono" type="text" name="telefono" value="{{ alumno.telefono if alumno }}"></div>
+      <div class="field">
+        <label for="password">{{ 'Nueva contraseña (dejar vacío para no cambiar)' if alumno else 'Contraseña (vacío = se genera una)' }}</label>
+        <input id="password" type="text" name="password" autocomplete="new-password">
+      </div>
+      <div class="field"><label for="notas">Notas internas</label><textarea id="notas" name="notas" style="min-height:80px">{{ alumno.notas if alumno }}</textarea></div>
+      {% if alumno %}<label class="check"><input type="checkbox" name="activo" value="true" {{ 'checked' if alumno.activo }}> Activo (puede iniciar sesión)</label>{% endif %}
+      <button class="btn lima" type="submit">{{ 'Guardar cambios' if alumno else 'Crear alumno' }}</button>
+    </form>
+    {% if alumno %}
+    <form method="post" action="/admin/alumnos/{{ alumno.id }}/eliminar" onsubmit="return confirm('¿Eliminar a {{ alumno.nombre }} con todas sus inscripciones y pagos?')">
+      <button class="btn small danger" type="submit">Eliminar alumno</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

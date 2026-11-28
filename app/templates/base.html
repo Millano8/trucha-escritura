@@ -1,0 +1,42 @@
+{% from "_macros.html" import ojo %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TRUCHA · Universo creativo{% endblock %}</title>
+  <meta name="description" content="TRUCHA — centro de contrainteligencia literaria. Talleres de escritura en CABA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}?v=8">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='46' ry='30' fill='%23c8ff00'/><circle cx='54' cy='48' r='22' fill='%230a0a0a'/></svg>">
+</head>
+<body>
+{% block header %}
+<header class="topbar">
+  <a class="brand" href="/">{{ ojo() }}<span class="display">Trucha</span></a>
+  <nav class="nav">
+    <div class="links">
+      <a href="/#cursos">Cursos</a>
+      <a href="/#manifiesto">Manifiesto</a>
+      <a href="/#metodo">Método</a>
+      <a href="/#expedientes">Expedientes</a>
+      <a href="/#contacto">Contacto</a>
+    </div>
+    {% if user %}
+      <a class="btn small lima" href="{{ '/admin' if user.is_admin else '/mi-cuenta' }}">{{ 'Admin' if user.is_admin else 'Mi cuenta' }}</a>
+    {% else %}
+      <a class="btn small" href="/login">Ingresar</a>
+    {% endif %}
+  </nav>
+</header>
+{% endblock %}
+<main>{% block content %}{% endblock %}</main>
+{% block footer %}
+<footer>
+  <span>TRUCHA · Centro de contrainteligencia literaria · CABA</span>
+  <span>Lo primero es mentira, lo segundo es ficción.</span>
+</footer>
+{% endblock %}
+</body>
+</html>

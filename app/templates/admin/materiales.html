@@ -1,0 +1,51 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'materiales' %}
+{% block title %}Expedientes{% endblock %}
+{% block content %}
+<div class="admin-top"><h1 class="display">Expedientes</h1></div>
+<p style="margin-top:-12px;color:var(--gris)">Los PDFs que se muestran en la sección «Expedientes» de la landing.</p>
+
+<div class="table-wrap block">
+  <table>
+    <thead><tr><th>Tapa</th><th>Datos</th><th></th></tr></thead>
+    <tbody>
+    {% for m in materiales %}
+      <tr>
+        <td style="width:90px">
+          <a href="{{ url_for('static', path='pdfs/' ~ m.pdf) }}" target="_blank">
+            {% if m.cover %}<img src="{{ url_for('static', path='covers/' ~ m.cover) }}" alt="" style="width:72px;border-radius:8px;border:1.5px solid var(--negro)">{% else %}PDF ↗{% endif %}
+          </a>
+        </td>
+        <td>
+          <form method="post" action="/admin/materiales/{{ m.id }}" class="inline-form" id="mat-{{ m.id }}">
+            <div class="field" style="flex:2 1 200px"><label>Título</label><input type="text" name="titulo" value="{{ m.titulo }}" required></div>
+            <div class="field" style="flex:3 1 240px"><label>Descripción</label><input type="text" name="descripcion" value="{{ m.descripcion }}"></div>
+            <div class="field" style="flex:0 1 80px"><label>Orden</label><input type="number" name="orden" value="{{ m.orden }}"></div>
+            <label class="check" style="margin:0 0 12px"><input type="checkbox" name="visible" value="true" {{ 'checked' if m.visible }}> Visible</label>
+          </form>
+        </td>
+        <td>
+          <div class="row-actions">
+            <button class="btn small" type="submit" form="mat-{{ m.id }}">Guardar</button>
+            <form method="post" action="/admin/materiales/{{ m.id }}/eliminar" onsubmit="return confirm('¿Eliminar este expediente?')"><button class="btn small danger" type="submit" aria-label="Eliminar">✕</button></form>
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="empty">No hay expedientes.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" action="/admin/materiales" enctype="multipart/form-data" class="panel" style="max-width:720px">
+  <h2 class="display" style="font-size:18px;margin-bottom:14px">Subir nuevo PDF</h2>
+  <div class="form-grid">
+    <div class="field"><label for="n-titulo">Título</label><input id="n-titulo" type="text" name="titulo" required></div>
+    <div class="field"><label for="n-orden">Orden</label><input id="n-orden" type="number" name="orden" value="{{ materiales | length + 1 }}"></div>
+    <div class="field full"><label for="n-desc">Descripción</label><input id="n-desc" type="text" name="descripcion"></div>
+    <div class="field full"><label for="n-pdf">Archivo PDF</label><input id="n-pdf" type="file" name="pdf" accept="application/pdf" required></div>
+  </div>
+  <button class="btn lima" type="submit">Publicar</button>
+</form>
+{% endblock %}

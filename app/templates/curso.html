@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ curso.titulo }} · TRUCHA{% endblock %}
+{% block content %}
+<div class="curso-hero c-{{ curso.color }}">
+  <a class="back mono" href="/#cursos">← Todos los operativos</a>
+  <h1 class="display">{{ curso.titulo }}</h1>
+  <div class="mono">{{ curso.codigo }}</div>
+</div>
+
+<div class="curso-layout" style="padding-top:56px">
+  <div class="texto">
+    <p style="font-size:24px;line-height:1.25">{{ curso.bajada }}</p>
+    {% for parrafo in curso.descripcion.split('\n\n') if parrafo.strip() %}
+      <p>{{ parrafo }}</p>
+    {% endfor %}
+
+    {% if curso.pdf %}
+    <div class="visor">
+      <iframe src="{{ url_for('static', path='pdfs/' ~ curso.pdf) }}#view=FitH" title="Pieza del curso {{ curso.titulo }}" loading="lazy"></iframe>
+    </div>
+    <p style="font-size:14px;margin-top:10px"><a href="{{ url_for('static', path='pdfs/' ~ curso.pdf) }}" target="_blank" rel="noopener">Abrir el PDF en otra pestaña ↗</a></p>
+    {% endif %}
+  </div>
+
+  <aside class="ficha">
+    <dl>
+      {% if curso.cuando %}<div><dt>Cuándo</dt><dd>{{ curso.cuando }}</dd></div>{% endif %}
+      {% if curso.modalidad %}<div><dt>Modalidad</dt><dd>{{ curso.modalidad }}</dd></div>{% endif %}
+      {% if curso.precio %}<div><dt>Valor</dt><dd>{{ curso.precio | pesos }}</dd></div>{% endif %}
+      {% if curso.cupo %}<div><dt>Cupo</dt><dd>{{ [curso.cupo - curso.inscriptos_activos, 0] | max }} lugares disponibles</dd></div>{% endif %}
+    </dl>
+    {% if inscripto %}
+      <a class="btn lima" style="width:100%" href="/mi-cuenta">Ya estás inscripto · Mi cuenta</a>
+    {% else %}
+      <a class="btn" style="width:100%" href="mailto:sofferbadila@gmail.com?subject={{ ('Inscripción: ' ~ curso.titulo) | urlencode }}">Quiero sumarme</a>
+      <p style="font-size:13px;color:var(--gris);margin:12px 0 0">Acceso por DM en @trucha.escritura o por mail.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

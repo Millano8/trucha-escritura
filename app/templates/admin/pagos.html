@@ -1,0 +1,63 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'pagos' %}
+{% block title %}Pagos{% endblock %}
+{% block content %}
+{% set qs = '&curso=' ~ (curso or '') ~ '&periodo=' ~ periodo %}
+{% set here = '/admin/pagos?estado=' ~ estado ~ qs %}
+<div class="admin-top">
+  <h1 class="display">Pagos</h1>
+  <div class="tabs">
+    <a href="?estado=pendiente{{ qs }}" class="{{ 'on' if estado == 'pendiente' }}">Pendientes</a>
+    <a href="?estado=pagado{{ qs }}" class="{{ 'on' if estado == 'pagado' }}">Pagados</a>
+    <a href="?estado=todos{{ qs }}" class="{{ 'on' if estado == 'todos' }}">Todos</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <input type="hidden" name="estado" value="{{ estado }}">
+  <div class="field"><label for="curso">Curso</label>
+    <select id="curso" name="curso"><option value="">Todos</option>
+      {% for c in cursos %}<option value="{{ c.id }}" {{ 'selected' if curso == c.id }}>{{ c.titulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field"><label for="periodo">Período</label><input id="periodo" type="month" name="periodo" value="{{ periodo }}"></div>
+  <button class="btn ghost" type="submit">Filtrar</button>
+  {% if curso or periodo %}<a href="?estado={{ estado }}" style="font-size:14px;margin-bottom:12px">Limpiar</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Alumno</th><th>Curso</th><th>Período</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in pagos %}
+      <tr>
+        <td><a href="/admin/alumnos/{{ p.inscripcion.user.id }}">{{ p.inscripcion.user.nombre }}</a><span class="sub">{{ p.inscripcion.user.email }}</span></td>
+        <td><span class="swatch c-{{ p.inscripcion.course.color }}"></span>{{ p.inscripcion.course.titulo }}</td>
+        <td>{{ p.periodo | periodo }}</td>
+        <td class="num">{{ p.monto | pesos }}</td>
+        <td>
+          {% if p.pagado %}<span class="pill ok">✓ Pagado</span><span class="sub">{{ p.fecha_pago.strftime('%d/%m/%Y') if p.fecha_pago }} {{ p.metodo }}</span>
+          {% else %}<span class="pill pend">Pendiente</span>{% endif %}
+        </td>
+        <td>
+          <form method="post" action="/admin/pagos/{{ p.id }}/toggle" class="row-actions">
+            <input type="hidden" name="next" value="{{ here }}">
+            {% if not p.pagado %}
+              <select name="metodo" aria-label="Método de pago" style="width:auto;padding:6px 10px;font-size:13px;border-radius:999px">
+                <option value="">Método…</option><option>transferencia</option><option>efectivo</option><option>mercadopago</option><option>otro</option>
+              </select>
+            {% endif %}
+            <button class="btn small {{ 'ghost' if p.pagado else 'lima' }}" type="submit">{{ 'Desmarcar' if p.pagado else '✓ Pagado' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">No hay pagos con estos filtros.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if pagos %}
+    <tfoot><tr><td colspan="3"><strong>{{ pagos | length }} pagos</strong></td><td class="num"><strong>{{ total | pesos }}</strong></td><td colspan="2"></td></tr></tfoot>
+    {% endif %}
+  </table>
+</div>
+{% endblock %}

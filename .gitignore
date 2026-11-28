@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+
+# Material original del cliente (las copias que usa la web están en app/static/pdfs)
+/*.pdf
+/*.JPG
+/*.jpg
+/*.docx

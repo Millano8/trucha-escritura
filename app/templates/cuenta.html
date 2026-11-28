@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import flashes with context %}
+{% block title %}Mi cuenta · TRUCHA{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="meta">EXPEDIENTE PERSONAL<br>{{ user.email | upper }}</div>
+  <h1 class="display">Hola, {{ user.nombre.split(' ')[0] }}</h1>
+  {{ flashes() }}
+
+  <div class="two-col">
+    <div>
+      <div class="block">
+        <h2>Mis operativos</h2>
+        <div class="mis-cursos">
+          {% for i in user.inscripciones %}
+          <div class="mi-curso c-{{ i.course.color }}">
+            <div>
+              <div class="mono" style="font-size:12px">{{ i.course.codigo }} · {{ i.estado }}</div>
+              <h3 class="display">{{ i.course.titulo }}</h3>
+              <div style="font-size:14px">{{ i.course.cuando }} · {{ i.course.modalidad }}</div>
+              {% if i.pagos %}
+              <div class="pagos-mini">
+                {% for p in i.pagos %}
+                  <span class="pill {{ 'ok' if p.pagado else 'pend' }}">{{ '✓' if p.pagado else '•' }} {{ p.periodo | periodo }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <a class="btn small {{ 'lima' if i.course.color == 'negro' }}" href="/cursos/{{ i.course.slug }}">Ver curso</a>
+              {% if i.course.pdf %}<a class="btn small ghost" style="{{ 'color:var(--lima);border-color:var(--lima)' if i.course.color == 'negro' }}" href="{{ url_for('static', path='pdfs/' ~ i.course.pdf) }}" target="_blank" rel="noopener">PDF</a>{% endif %}
+            </div>
+          </div>
+          {% else %}
+          <div class="panel">Todavía no estás inscripto en ningún operativo. <a href="/#cursos">Mirá los cursos</a>.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel block">
+        <h2 style="font-size:16px;margin-bottom:16px" class="display">Cambiar contraseña</h2>
+        <form method="post" action="/mi-cuenta/password">
+          <div class="field"><label for="actual">Actual</label><input id="actual" type="password" name="actual" required autocomplete="current-password"></div>
+          <div class="field"><label for="nueva">Nueva (mín. 8)</label><input id="nueva" type="password" name="nueva" required minlength="8" autocomplete="new-password"></div>
+          <button class="btn small" type="submit">Guardar</button>
+        </form>
+      </div>
+      <form method="post" action="/logout"><button class="btn ghost small" type="submit">Cerrar sesión</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

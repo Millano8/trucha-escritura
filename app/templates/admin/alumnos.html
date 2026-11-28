@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+{% set section = 'alumnos' %}
+{% block title %}Alumnos{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1 class="display">Alumnos</h1>
+  <a class="btn lima" href="/admin/alumnos/nuevo">+ Nuevo alumno</a>
+</div>
+
+<form class="filters" method="get">
+  <div class="field" style="flex:1;max-width:420px"><label for="q">Buscar</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="Nombre o email"></div>
+  <button class="btn ghost" type="submit">Buscar</button>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Nombre</th><th>Cursos</th><th>Pagos</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for a in alumnos %}
+      {% set pendientes = a.inscripciones | map(attribute='pagos') | sum(start=[]) | rejectattr('pagado') | list %}
+      <tr>
+        <td><a href="/admin/alumnos/{{ a.id }}">{{ a.nombre }}</a><span class="sub">{{ a.email }}{% if a.telefono %} · {{ a.telefono }}{% endif %}</span></td>
+        <td>
+          {% for i in a.inscripciones %}<div style="font-size:14px"><span class="swatch c-{{ i.course.color }}"></span>{{ i.course.titulo }}{% if i.estado != 'activa' %} <span class="pill mute">{{ i.estado }}</span>{% endif %}</div>
+          {% else %}<span class="sub">—</span>{% endfor %}
+        </td>
+        <td>
+          {% if pendientes %}<span class="pill pend">{{ pendientes | length }} pendiente{{ 's' if pendientes | length > 1 }}</span>
+          {% elif a.inscripciones %}<span class="pill ok">Al día</span>
+          {% else %}<span class="sub">—</span>{% endif %}
+        </td>
+        <td>{% if a.activo %}<span class="pill ok">Activo</span>{% else %}<span class="pill mute">Inactivo</span>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="empty">{{ 'Sin resultados.' if q else 'Todavía no hay alumnos cargados.' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
