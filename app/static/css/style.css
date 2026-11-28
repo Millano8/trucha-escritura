@@ -89,29 +89,30 @@ h1, h2, h3 { margin: 0; }
 .btn.danger:hover { box-shadow: 3px 3px 0 var(--rojo); }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; }
 
-/* ---------------------------------------------------------------- hero */
+/* ---------------------------------------------------------------- hero (mobile first) */
 .hero {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-  padding: clamp(40px, 6vw, 88px) var(--gutter);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px;
+  padding: 40px var(--gutter) 48px;
   overflow: hidden;
 }
-.hero-copy { display: flex; flex-direction: column; gap: 28px; }
+.hero-copy { display: flex; flex-direction: column; gap: 24px; }
 .hero-copy .lead { font-size: clamp(26px, 3vw, 44px); line-height: 1.25; max-width: 18ch; margin: 0; letter-spacing: -.01em; }
 .hero-copy .lead em { font-style: normal; background: linear-gradient(transparent 18%, var(--lima) 18%, var(--lima) 94%, transparent 94%); padding: 0 .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-foot { font-size: 13px; color: var(--gris); }
-.stack { display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
-.stack span { display: block; font-size: 14.8cqw; white-space: nowrap; line-height: .84; }
+/* "TRUCHA" apilado: llena todo el ancho de su columna y sangra hasta el borde derecho */
+.stack { display: flex; flex-direction: column; container-type: inline-size; margin-right: calc(-1 * var(--gutter)); }
+.stack span { display: block; font-size: 18cqw; white-space: nowrap; line-height: .84; }
 .stack .t-lima { color: var(--lima); }
 .stack .t-negro { color: var(--negro); }
 .stack .t-blanco { color: var(--blanco); }
-.stack span { animation: slide 9s ease-in-out infinite alternate; }
-.stack span:nth-child(even) { animation-direction: alternate-reverse; }
-@keyframes slide { from { transform: translateX(0); } to { transform: translateX(5%); } }
-@media (prefers-reduced-motion: reduce) { .stack span, .marquee-track { animation: none !important; } }
-@media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none !important; } }
+@media (min-width: 861px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px);
+    align-items: center; padding: clamp(48px, 6vw, 88px) 0 clamp(48px, 6vw, 88px) var(--gutter);
+  }
+  .stack { margin-right: 0; }
 }
 
 /* ---------------------------------------------------------------- marquee */
@@ -139,7 +140,7 @@ section { padding: clamp(64px, 9vw, 120px) var(--gutter); }
 .cursos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .curso-card {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
-  min-height: 420px; padding: 28px; border-radius: 28px; text-decoration: none;
+  min-height: 300px; padding: 28px; border-radius: 28px; text-decoration: none;
   border: 2px solid var(--negro);
   transition: transform .15s, box-shadow .15s;
 }
@@ -307,3 +308,4 @@ td a:hover { color: var(--azul); }
 details summary { cursor: pointer; font: 700 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; margin: 10px 0; }
 .err-page { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 48px var(--gutter); }
 .err-page .display { font-size: clamp(80px, 20vw, 260px); }
+@media (min-width: 861px) { .curso-card { min-height: 420px; } }
